@@ -1,6 +1,6 @@
 'use strict';
 
-const modes = ['listing', 'price', 'reply'];
+const modes = ['listing', 'price', 'reply', 'net'];
 const normalize = (value, max = 2000) => {
   if (typeof value !== 'string') return '';
   return value.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max);
@@ -25,6 +25,32 @@ function price(raw) {
     max: values[count-1] ?? null,
   };
 }
+
+function exactHundredths(raw, max, label) {
+  if (typeof raw !== 'string' || raw.length > 24) throw Error('Укажи ' + label + '.');
+  const match = /^([0-9]{1,10})(?:[.,]([0-9]{1,2}))?$/u.exec(raw.trim());
+  if (!match) throw Error('Укажи ' + label + ' числом, с точностью до двух знаков.');
+  const amount = 100n * BigInt(match[1]) + BigInt((match[2] || '').padEnd(2,'0'));
+  if (amount > max) throw Error('Недопустимое значение: ' + label + '.');
+  return amount;
+}
+
+function netComparison(options) {
+  if (!Array.isArray(options) || options.length !== 2) throw Error('Нужны два варианта продажи.');
+  const parsed = options.map((option,i) => {
+    const name = normalize(option.name,80).replace(/\s+/g,' ') || 'Вариант '+(i+1);
+    const price = exactHundredths(option.price,100000000000n,'цену продажи');
+    if (!price) throw Error('Цена продажи должна быть больше нуля.');
+    const feeBasis = exactHundredths(option.fee,10000n,'комиссию от 0 до 100%');
+    const fixed = exactHundredths(option.fixed,100000000000n,'дополнительные расходы');
+    const fee = (price*feeBasis+5000n)/10000n;
+    return {name,priceKopecks:Number(price),feeKopecks:Number(fee),
+      fixedKopecks:Number(fixed),netKopecks:Number(price-fee-fixed)};
+  });
+  const delta = parsed[0].netKopecks - parsed[1].netKopecks;
+  return {options:parsed,best:delta===0?null:delta>0?0:1,differenceKopecks:Math.abs(delta)};
+}
+const formatKopecks = amount => new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(amount/100);
 
 function listing({ title, condition, city, details, cost } = {}) {
   const name = normalize(title, 120);
@@ -57,4 +83,4 @@ function exportText(mode, current, reviewed) {
   return reviewed.trim();
 }
 
-module.exports = { price, listing, reply, exportText, fmt };
+module.exports = { price, listing, reply, exportText, fmt, netComparison, formatKopecks };
