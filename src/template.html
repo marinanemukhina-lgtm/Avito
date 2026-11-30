@@ -11,10 +11,10 @@
 </style>
 </head>
 <body><main>
-<header><div class="tag">Локальная версия · 0.1</div><h1>Кабинет продавца</h1><p>Подготовь объявление для Авито, сравни цены или собери ответ покупателю. Данные остаются во вкладке. Выгрузка доступна только после проверки текста.</p></header>
+<header><div class="tag">Локальная версия · 0.1</div><h1>Кабинет продавца</h1><p>Подготовь объявление для Авито, сравни цены и суммы на руки или собери ответ покупателю. Данные остаются во вкладке. Выгрузка доступна только после проверки текста.</p></header>
 <div class="grid">
 <section aria-labelledby="input-title"><h2 id="input-title">Исходные данные</h2>
-<form id="inputs"><label for="mode">Задача</label><select id="mode"><option value="listing">Объявление</option><option value="price">Сравнение цен</option><option value="reply">Ответ покупателю</option></select>
+<form id="inputs"><label for="mode">Задача</label><select id="mode"><option value="listing">Объявление</option><option value="price">Сравнение цен</option><option value="net">Сколько останется после расходов</option><option value="reply">Ответ покупателю</option></select>
 <div data-mode="listing">
 <label for="title">Название товара</label><input id="title" maxlength="120">
 <label for="condition">Состояние</label><input id="condition" maxlength="100">
@@ -23,6 +23,7 @@
 <label for="cost">Цена, ₽</label><input id="cost" inputmode="numeric" maxlength="80">
 </div>
 <div data-mode="price" hidden><label for="comparables">Цены похожих объявлений, ₽</label><textarea id="comparables" maxlength="15000" placeholder="Например: 1400&#10;1750&#10;1900"></textarea><small>Одна цена на строку. Выбирай сопоставимое состояние и регион.</small></div>
+<div data-mode="net" hidden><p>Для одной вещи укажи два способа продажи и известные расходы. Если расхода нет, введи 0. Тарифы не подставляются.</p><fieldset><legend>Вариант A</legend><label for="net-a-name">Название площадки или способа продажи</label><input id="net-a-name" maxlength="80"><label for="net-a-price">Цена продажи, ₽</label><input id="net-a-price" inputmode="decimal" maxlength="24"><label for="net-a-fee">Комиссия, %</label><input id="net-a-fee" inputmode="decimal" maxlength="24"><label for="net-a-fixed">Доставка и остальные расходы продавца, ₽</label><input id="net-a-fixed" inputmode="decimal" maxlength="24"></fieldset><fieldset><legend>Вариант B</legend><label for="net-b-name">Название площадки или способа продажи</label><input id="net-b-name" maxlength="80"><label for="net-b-price">Цена продажи, ₽</label><input id="net-b-price" inputmode="decimal" maxlength="24"><label for="net-b-fee">Комиссия, %</label><input id="net-b-fee" inputmode="decimal" maxlength="24"><label for="net-b-fixed">Доставка и остальные расходы продавца, ₽</label><input id="net-b-fixed" inputmode="decimal" maxlength="24"></fieldset></div>
 <div data-mode="reply" hidden><label for="purpose">Тип ответа</label><select id="purpose"><option value="clarify">Попросить уточнение</option><option value="counter">Встречное предложение</option><option value="decline">Отказать</option><option value="safe">Остаться в чате Авито</option></select><label for="agreed">Условия для встречного предложения</label><input id="agreed" maxlength="500"></div>
 <button type="submit">Собрать черновик</button></form></section>
 <section aria-labelledby="review-title"><h2 id="review-title">Текст на проверку</h2><label for="output">Можно редактировать перед выгрузкой</label><textarea id="output" maxlength="8000"></textarea>
