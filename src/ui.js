@@ -43,6 +43,19 @@ $('#inputs').onsubmit = e => {
           p.median === null ? 'Для медианы нужно минимум три цены.' : 'Медиана: ' + core.fmt(p.median) + ' ₽.',
         ].join('\n'); break;
       }
+      case 'net': {
+        const r = core.netComparison(['a','b'].map(key => Object.fromEntries(
+          ['name','price','fee','fixed'].map(field => [field,val('net-'+key+'-'+field)]))));
+        const f = n => core.formatKopecks(n) + ' ₽';
+        output.value = [
+          'Сравнение суммы на руки. Расчёт только по введённым условиям.',
+          ...r.options.map(p => p.name + ': ' + f(p.priceKopecks) + ' − ' +
+            f(p.feeKopecks) + ' комиссии − ' + f(p.fixedKopecks) + ' расходов = ' + f(p.netKopecks)),
+          r.best === null ? 'По введённым условиям суммы на руки одинаковы.' :
+            r.options[r.best].name + ': на ' + f(r.differenceKopecks) + ' больше на руки.',
+          'Не учитывает вероятность продажи, время ожидания и расходы, которые не введены.',
+        ].join('\n'); break;
+      }
       case 'reply': output.value = core.reply({purpose: val('purpose'), agreed: val('agreed')}); break;
     }
     status.textContent = 'Черновик готов. Проверь и при необходимости отредактируй текст.';
